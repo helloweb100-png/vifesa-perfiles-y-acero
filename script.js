@@ -18,7 +18,7 @@ window.__vf = true;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const RM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const FINE = window.matchMedia && matchMedia("(pointer:fine)").matches;
-  const waUrl = (msg) => "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg);
+  const waUrl = (msg, to) => "https://wa.me/" + (to || WHATSAPP) + "?text=" + encodeURIComponent(msg);
   let vw = innerWidth, vh = innerHeight;
 
   /* ---------- 1 · WhatsApp ---------- */
@@ -26,7 +26,7 @@ window.__vf = true;
     root.classList.add("wa-off");
   } else {
     $$("[data-wa]").forEach((a) => {
-      a.href = waUrl(a.dataset.wa);
+      a.href = waUrl(a.dataset.wa, a.dataset.waTo);
       a.target = "_blank";
       a.rel = "noopener noreferrer";
     });
@@ -234,7 +234,7 @@ window.__vf = true;
   }
 
   /* ---------- 8 · Motor de scroll ---------- */
-  const S = { hero: 0, manif: 0, patio: 0, mat: 0, beam: 0, foot: 0, mx: 0, my: 0, cardS: [0, 0, 0, 0] };
+  const S = { hero: 0, manif: 0, patio: 0, mat: 0, beam: 0, foot: 0, mx: 0, my: 0, cardS: cards.map(() => 0) };
   const tgt = { mx: 0, my: 0 };
   const hrack = $(".rack-hero");
   let lastY = scrollY, patioOn = false, stepLit = -1;
@@ -316,7 +316,7 @@ window.__vf = true;
       bg2.style.transform = "translate3d(" + (-x * 0.45).toFixed(1) + "px,0,0)";
       matBar.style.transform = "scaleX(" + (1 / nPan + mp * (1 - 1 / nPan)).toFixed(4) + ")";
       const idx = Math.min(nPan, Math.round(mp * (nPan - 1)) + 1);
-      matCnt.textContent = ("0" + idx).slice(-2) + " / 0" + nPan;
+      matCnt.textContent = ("0" + idx).slice(-2) + " / " + ("0" + nPan).slice(-2);
     }
 
     // TARJETAS APILADAS
@@ -371,27 +371,31 @@ window.__vf = true;
   /* ---------- 9 · Catálogo (terminal) ---------- */
   const CATALOGO = {
     CUADRO: ["CUADRO 1 1/2.18", "CUADRO 1 1/2.20", "CUADRO 1 1/4.18", "CUADRO 1 1/4.20", "CUADRO 1.18", "CUADRO 1.20", "CUADRO 1/2.18", "CUADRO 1/2.20", "CUADRO 2.18", "CUADRO 3/4.18", "CUADRO 3/4.20"],
-    REC: ["REC 1x1/2.18", "REC 1x1/2.20", "REC 1 1/4x3/4.18", "REC 1 1/4x3/4.20", "REC 1 3/4x3/4.18", "REC 2 1/2x1 1/4.18", "REC 2 1/2x1 1/4.20"],
-    PTR: ["PTR 1.14", "PTR 1.9", "PTR 2.14", "PTR 2 1/2.14", "PTR 3.14", "PTR 3/4.14", "PTR 4.14"],
-    PLACA: ["PLACA 3x10.18", "PLACA 3x10.22", "PLACA 4x10.14", "PLACA 4x10.18"]
+    REC: ["REC 1x1/2.18", "REC 1x1/2.20", "REC 1 1/4x3/4.18", "REC 1 1/4x3/4.20", "REC 1 3/4x3/4.18", "REC 1 3/4x3/4.20", "REC 2x1.18", "REC 2x1.20", "REC 2 1/4x3/4.18", "REC 2 1/4x3/4.20", "REC 2 1/2x1 1/4.18", "REC 2 1/2x1 1/4.20", "REC 3x1 1/2.14", "REC 3x1 1/2.18", "REC 3x1 1/2.20", "REC 3x2.14"],
+    PTR: ["PTR 1 1/2.14", "PTR 1 1/4.14", "PTR 1.14", "PTR 1.14 SEG", "PTR 1.9", "PTR 2 1/2.14", "PTR 2.14", "PTR 2x1.14", "PTR 3.14", "PTR 3.9", "PTR 3/4.14", "PTR 4.14", "PTR 6x2.14"],
+    PLACA: ["PLACA 3x10.16", "PLACA 3x10.18", "PLACA 3x10.22", "PLACA 4x10.1/4", "PLACA 4x10.1/8", "PLACA 4x10.14", "PLACA 4x10.18", "PLACA 4x10.18 LISA ACERO INOXIDABLE", "PLACA 4x10.20", "PLACA 4x10.22", "PLACA 4x10.3/16", "PLACA 4x10.3/8"],
+    ANILLO: ["ANILLO 10X10", "ANILLO 10X10 TRIANGULAR", "ANILLO 10X25", "ANILLO 12X16", "ANILLO 12X20", "ANILLO 12X25", "ANILLO 15X15", "ANILLO 20X20", "ANILLO 25X25"],
+    OTROS: ["CEMENTO (VARIAS MARCAS)", "VARILLA (TODAS LAS MEDIDAS)", "MALLA ELECTROSOLDADA (TODOS LOS CALIBRES)", "ARMEX", "ALAMBRÓN", "VIGAS", "HSS", "POLINES", "LÁMINAS", "BLOCK NORMAL", "BLOCK TÉRMICO", "CASETÓN", "MULTIPANEL", "POLITERM", "CAL", "YESO", "ESTUCO", "PEGAZULEJO", "ARENA", "PIEDRA", "LÁMINA ACANALADA", "GALVATEJA", "ESCALERAS", "HERRAMIENTA TRUPER", "COMPRESORES", "ESMERILADORES", "CARRETILLAS", "TINACOS", "BOILER", "TANQUES DE GAS", "IMPERMEABILIZANTE", "ESMALTES (VARIEDAD)", "TORNILLERÍA", "TAQUETE", "CLAVO", "POLIDUCTO", "CABLE"]
   };
+  // Búsqueda sin importar mayúsculas ni acentos: «tornilleria» encuentra «TORNILLERÍA»
+  const norm = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
   const flat = [];
-  Object.keys(CATALOGO).forEach((f) => CATALOGO[f].forEach((r) => flat.push({ ref: r, fam: f })));
+  Object.keys(CATALOGO).forEach((f) => CATALOGO[f].forEach((r) => flat.push({ ref: r, fam: f, key: norm(r) })));
   const q = $("#q"), lista = $("#lista"), cnt = $("#cnt"), term = $(".term"), cur = $(".cur");
   const tabs = $$(".tab");
   let auto = true, active = 0, results = [], catVis = true;
   const waRef = (ref) => waUrl("Hola VIFESA, quiero cotizar: " + ref);
 
   function setTab(fam) { tabs.forEach((t) => { const on = t.dataset.q === fam; t.classList.toggle("on", on); t.setAttribute("aria-selected", on); }); }
-  function renderList(text) {
-    const k = text.trim().toUpperCase();
-    results = k ? flat.filter((e) => e.ref.indexOf(k) !== -1) : flat.slice();
+  function renderList(text, soloFam) {
+    const k = norm(text.trim());
+    results = flat.filter((e) => (!soloFam || e.fam === soloFam) && (!k || e.key.indexOf(k) !== -1));
     if (active >= results.length) active = 0;
     cnt.textContent = results.length + (results.length === 1 ? " referencia" : " referencias");
-    if (!results.length) { lista.innerHTML = '<li class="vacio">Sin coincidencias. Pregúntanos, manejamos más medidas.</li>'; return; }
+    if (!results.length) { lista.innerHTML = '<li class="vacio">Sin coincidencias. Pregúntanos, manejamos más medidas y productos.</li>'; return; }
     lista.innerHTML = results.slice(0, 8).map((e, i) =>
       '<li role="option" data-i="' + i + '" style="--i:' + i + '" class="' + (i === active ? "act" : "") + '" aria-selected="' + (i === active) + '"><span>' + e.ref + "</span>" +
-      '<a class="go" data-wa="x" href="' + (WHATSAPP ? waRef(e.ref) : "#contacto") + '" target="_blank" rel="noopener noreferrer">Cotizar esta medida →</a></li>').join("");
+      '<a class="go" data-wa="x" href="' + (WHATSAPP ? waRef(e.ref) : "#contacto") + '" target="_blank" rel="noopener noreferrer">' + (e.fam === "OTROS" ? "Cotizar este producto" : "Cotizar esta medida") + " →</a></li>").join("");
   }
   function markActive() {
     $$("li[data-i]", lista).forEach((li) => {
@@ -425,11 +429,15 @@ window.__vf = true;
     }
   });
   tabs.forEach((t) => t.addEventListener("click", () => {
-    stopAuto(); active = 0; q.value = t.dataset.q; renderList(q.value); setTab(t.dataset.q);
+    stopAuto(); active = 0;
+    const otros = t.dataset.q === "OTROS";
+    q.value = otros ? "" : t.dataset.q;
+    renderList(q.value, otros ? "OTROS" : "");
+    setTab(t.dataset.q);
   }));
   // escritura automática en bucle
-  const AUTO_W = ["CUAD", "REC", "PTR", "PLACA"];
-  const AUTO_F = ["CUADRO", "REC", "PTR", "PLACA"];
+  const AUTO_W = ["CUAD", "REC", "PTR", "PLACA", "ANIL", "CEM"];
+  const AUTO_F = ["CUADRO", "REC", "PTR", "PLACA", "ANILLO", "OTROS"];
   let wi = 0, ci = 0, dir = 1;
   function autoStep() {
     if (!auto) return;

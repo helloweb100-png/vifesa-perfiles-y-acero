@@ -7,3 +7,6 @@ Thumbs.db
 .DS_Store
 *.log
 .cache/
+
+# Material de trabajo con datos privados del cliente: nunca se sube ni se publica
+actualizacion/
