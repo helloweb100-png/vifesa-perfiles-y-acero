@@ -234,6 +234,25 @@ h1 .line>span{display:inline-block}
 .js .patio-txt .chips li{opacity:0;transform:translateY(14px)}
 .js .patio-txt.on .chips li{opacity:1;transform:none;transition:opacity .6s,transform .6s;transition-delay:calc(var(--n,0)*.1s + .3s)}
 
+/* PATIO · VIDEO */
+.vid{padding:clamp(56px,9vw,120px) 0;overflow:clip}
+.vid-g{display:grid;gap:30px;grid-template-areas:"t" "f" "a"}
+.vid-t{grid-area:t}
+.vid-f{grid-area:f;width:min(100%,320px);margin-inline:auto}
+.vid-a{grid-area:a;display:flex;flex-wrap:wrap;align-items:center;gap:18px 28px}
+.vid-t h2{color:#fff;max-width:12ch;font-size:clamp(2.3rem,9vw,5rem)}
+.vid-a .btn{max-width:440px}
+.vid-a .lnk-or{margin-top:0;align-self:center}
+.vid-fr{position:relative;aspect-ratio:9/16;background:var(--sup);border:1px solid rgba(255,255,255,.12);overflow:hidden}
+.vid-fr video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.vid-play{display:none}
+.js .vid-play{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;width:100%;border:0;padding:0;cursor:pointer;color:#fff;background:linear-gradient(180deg,rgba(36,51,181,.22),rgba(10,13,20,.5));transition:opacity .35s}
+.vid-play .ic{width:84px;height:84px;padding:24px;border-radius:50%;background:var(--naranja);color:var(--negro);box-shadow:0 10px 30px -8px rgba(255,122,26,.8);transition:transform .3s,background .25s}
+.vid-play:hover .ic{transform:scale(1.08);background:var(--naranja-h)}
+.vid-play span{font:500 .72rem/1 var(--f-m);letter-spacing:.14em;text-transform:uppercase}
+.vid-fr.on .vid-play{opacity:0;pointer-events:none}
+.vid-fr.on::before{opacity:0}
+
 /* CATÁLOGO */
 .cat{padding:clamp(70px,11vw,150px) 0}
 .cat-g{display:grid;gap:36px}
@@ -566,6 +585,10 @@ details[open] .acc-b{animation:accO .45s ease}
   .patio-wl{top:50%;margin-top:-.4em;left:3%}
   .patio-wr{bottom:auto;top:50%;margin-top:-.4em;right:2%}
   .marco-img img{object-position:70% 50%}
+  .vid-g{grid-template-columns:7fr 5fr;grid-template-areas:"t f" "a f";column-gap:90px;row-gap:0;align-content:center}
+  .vid-t{align-self:end}
+  .vid-a{align-self:start;margin-top:26px}
+  .vid-f{align-self:center;width:min(100%,340px)}
   .cat-g{grid-template-columns:5fr 7fr;gap:60px;align-items:start}
   .tabs{grid-template-columns:repeat(3,1fr)}
   .cat-l{position:sticky;top:110px}

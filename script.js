@@ -524,6 +524,25 @@ window.__vf = true;
     document.addEventListener("mouseleave", () => cu.classList.remove("on"));
   }
 
+  /* ---------- 11b · Video del patio ---------- */
+  const vidEl = $("#vidEl"), vidBtn = $("#vidPlay"), vidFr = $("#vidFr");
+  if (vidEl && vidBtn && vidFr) {
+    // Con JS: botón propio hasta la primera reproducción. Sin JS quedan los controles nativos.
+    vidEl.controls = false;
+    vidBtn.addEventListener("click", () => {
+      vidEl.controls = true;
+      const p = vidEl.play();
+      // si el navegador bloquea la reproducción, se muestran los controles nativos para darle play ahí
+      if (p && p.catch) p.catch(() => vidFr.classList.add("on"));
+    });
+    vidEl.addEventListener("play", () => vidFr.classList.add("on"));
+    vidEl.addEventListener("ended", () => { vidFr.classList.remove("on"); vidEl.controls = false; vidEl.load(); });
+    // no sigue sonando si la persona se va a otra parte de la página
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((es) => { if (!es[0].isIntersecting && !vidEl.paused) vidEl.pause(); }, { threshold: 0.1 }).observe(vidFr);
+    }
+  }
+
   /* ---------- 12 · Formulario → WhatsApp ---------- */
   const form = $("#form"), fBtn = $("#fBtn"), fNota = $("#fNota");
   if (!WHATSAPP) {
